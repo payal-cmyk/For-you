@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Birthday Surprise 🌸</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root { --pink: #ff85a2; --dark-pink: #ff4d6d; --light-pink: #fff0f3; }
+        
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; font-family: 'Arial', sans-serif; background: var(--light-pink); overflow-x: hidden; }
+
+        /* LOCK SCREEN */
+        #lock-screen {
+            position: fixed; inset: 0; z-index: 9999;
+            background: url('https://www.transparenttextures.com/patterns/flowers.png'), linear-gradient(45deg, var(--pink), #ffb7c5);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+        }
+        .keypad { display: grid; grid-template-columns: repeat(3, 75px); gap: 15px; margin-top: 20px; }
+        .key { 
+            width: 75px; height: 75px; background: white; border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            font-size: 22px; cursor: pointer; font-weight: bold; color: var(--dark-pink);
+            border: 2px solid var(--pink); box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        /* MAIN CONTENT */
+        #main-content { display: none; text-align: center; padding: 20px; }
+
+        /* HERO PHOTO (Main Image) */
+        .hero-img { 
+            width: 320px; height: 320px; border: 10px solid white; border-radius: 20px;
+            object-fit: cover; box-shadow: 0 10px 25px rgba(0,0,0,0.1); margin: 20px auto;
+        }
+
+        /* ENVELOPE */
+        .env-container {
+            position: relative; width: 220px; height: 140px;
+            background: var(--dark-pink); margin: 60px auto; border-radius: 0 0 10px 10px; cursor: pointer;
+        }
+        .env-flap {
+            position: absolute; top: 0; left: 0; width: 0; height: 0;
+            border-left: 110px solid transparent; border-right: 110px solid transparent;
+            border-top: 85px solid #d43f5e; transform-origin: top; transition: 0.6s; z-index: 3;
+        }
+        .env-container:hover .env-flap { transform: rotateX(180deg); }
+        .env-paper {
+            position: absolute; bottom: 10px; left: 10px; width: 200px; height: 110px;
+            background: white; z-index: 1; display: flex; align-items: center; justify-content: center; font-weight: bold;
+        }
+
+        /* FLIP MEMORIES GRID */
+        .memories-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px; padding: 20px; max-width: 900px; margin: 0 auto;
+        }
+        .flip-card { perspective: 1000px; height: 200px; cursor: pointer; }
+        .flip-inner { position: relative; width: 100%; height: 100%; transition: 0.6s; transform-style: preserve-3d; }
+        .flip-card:hover .flip-inner { transform: rotateY(180deg); }
+        .flip-front, .flip-back { 
+            position: absolute; inset: 0; backface-visibility: hidden; 
+            border-radius: 15px; border: 4px solid white; overflow: hidden;
+        }
+        .flip-back { 
+            background: var(--pink); color: white; transform: rotateY(180deg); 
+            display: flex; align-items: center; justify-content: center; padding: 10px; font-size: 14px; text-align: center;
+        }
+        .flip-front img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* REACTION CAMERA */
+        #video { width: 90%; max-width: 400px; border-radius: 20px; border: 6px solid white; box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+
+        .btn { padding: 15px 30px; background: var(--dark-pink); color: white; border: none; border-radius: 30px; cursor: pointer; font-weight: bold; margin: 10px; }
+        .pink-swal { border: 5px solid var(--pink) !important; border-radius: 30px !important; background: var(--light-pink) url('https://www.transparenttextures.com/patterns/flowers.png') !important; }
+        
+        .floating { position: fixed; top: -10%; z-index: 100; user-select: none; pointer-events: none; animation: fall linear infinite; }
+        @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <audio id="bgMusic" loop>
+        <source src="https://www.dropbox.com/scl/fi/zau7znqycnam18p704oso/Sang-Rahiyo-Official-Video-_-Jasleen-Royal-ft-Ranveer-Allahbadia-_-Ujjwal-KashyapNeeraj-Rajawat-1.mp3?rlkey=bmp8rfb4kage2dxinjjo0xk71&st=7p15cht6&dl=1" type="audio/mpeg">
+    </audio>
+
+    <div id="lock-screen">
+        <h2 style="color: white;">🌸 Enter Code (1234) 🌸</h2>
+        <div id="dots" style="font-size: 35px; color: white; height: 45px;"></div>
+        <div class="keypad" id="keypad-box"></div>
+    </div>
+
+    <div id="main-content">
+        <h1 style="color: var(--dark-pink);">Happy Birthday My Sweetheart 💕😘! </h1>
+        
+        <img src="https://www.dropbox.com/scl/fi/9p386avcu6igr3rnseat9/II.jpg.jpg?rlkey=fxd8w2eed66vjvj3oogjh2gnz&st=7kat1254&raw=1" class="hero-img" alt="Birthday Special">
+
+        <h3 style="margin-top: 40px;">Ek Special Message for the Special Person... 📩</h3>
+        <div class="env-container" onclick="openLetter()">
+            <div class="env-flap"></div>
+            <div class="env-paper">TAP TO READ</div>
+        </div>
+
+        <h2 style="color: var(--dark-pink); margin-top: 50px;">Memories That Flip! 🔄</h2>
+        <div class="memories-grid" id="mem-grid"></div>
+
+        <div style="margin: 50px 0;">
+            <h3>Capture Your Reaction! 📸</h3>
+            <video id="video" autoplay playsinline></video><br>
+            <button class="btn" onclick="takeSnap()">SNAP A MEMORY</button>
+        </div>
+
+        <div style="margin: 60px 0; border: 3px dashed var(--pink); padding: 20px; border-radius: 20px; background: white;">
+            <h3>Ready for the Final Magic? 🎁</h3>
+            <button class="btn" onclick="startFinalCD()">START COUNTDOWN</button>
+            <div id="countdown" style="font-size: 60px; color: var(--dark-pink); font-weight: bold;"></div>
+        </div>
+    </div>
+
+    <script>
+        let code = "";
+        const dots = document.getElementById('dots');
+
+        // Setup Keypad
+        [1,2,3,4,5,6,7,8,9].forEach(n => {
+            let k = document.createElement('div');
+            k.className = 'key'; k.innerText = n;
+            k.onclick = () => {
+                if(code.length < 4) {
+                    code += n; dots.innerText += "🌸";
+                    if(code === "1234") unlock();
+                    else if(code.length === 4) { code = ""; dots.innerText = ""; }
+                }
+            };
+            document.getElementById('keypad-box').appendChild(k);
+        });
+
+        function unlock() {
+            document.getElementById('lock-screen').style.display = 'none';
+            document.getElementById('main-content').style.display = 'block';
+            document.getElementById('bgMusic').play();
+            startFloating();
+            loadMemories();
+            startCamera();
+            confetti({ particleCount: 200, spread: 70 });
+        }
+
+        function loadMemories() {
+            const grid = document.getElementById('mem-grid');
+            
+            // PHOTO LIST: Yahan apni photos ke naam daal do
+            const myPhotos = ["https://www.dropbox.com/scl/fi/6fnw3crni27bc44lvwdpl/pic1.jpg.jpg?rlkey=5fp6pkcabhefty75sk0micetg&st=dyz54hhn&raw=1", "https://www.dropbox.com/scl/fi/p21ou31lgg6f5xrda0lcw/pic2.jpg.jpg?rlkey=bo9whay0kear05buqcwqocg1y&st=8e8pwkso&raw=1", "https://www.dropbox.com/scl/fi/9a6hndlejexlzl2wegz9b/pic3.jpg.jpg?rlkey=c9w2by2cwq9atg63533vvsh0v&st=wwcner88&raw=1", "https://www.dropbox.com/scl/fi/s2qfr94x2oqhf0ndc7873/pic4.jpg.jpg?rlkey=g585k4wrzkaeej826rp9lctn7&st=s3ofd6w6&raw=1", "https://www.dropbox.com/scl/fi/z42gtfybbpftgzxw04uf7/pic5.jpg.jpg?rlkey=ar07ysrmcszmpyfplog3xw8o1&st=pvc0l54n&raw=1", "https://www.dropbox.com/scl/fi/lqs1cksvj6rqja5x6gstr/pic6.jpg.jpg?rlkey=y4btq9vijzxyq1cnyqfv82fj1&st=z6a9yqjh&raw=1", "https://www.dropbox.com/scl/fi/c5pu4x67gvfnqt21pa4xb/pic7.jpg.jpg?rlkey=c014mp7rf63gzwnfq21nz2fga&st=ddhp4pys&raw=1", "https://www.dropbox.com/scl/fi/fnu127ghrey8nuz1ta6bd/pic8.jpg.jpg?rlkey=l8jarxxpg2x24avdpokerrmg2&st=7ibodzxo&raw=1", "https://www.dropbox.com/scl/fi/tpghg7gptyw5zeg991bcr/pic9.jpg.jpg?rlkey=2ultfmtx87ldl3blnqjco09rn&st=kagx18ic&raw=1", "https://www.dropbox.com/scl/fi/9p386avcu6igr3rnseat9/II.jpg.jpg?rlkey=fxd8w2eed66vjvj3oogjh2gnz&st=7kat1254&raw=1"];
+            const texts = ["Thank you for being my constant through every high and low", "Life is better with true friends and I am lucky to have you", "You make life so much brighter just by being in it", "Cheers to the laughter,tears and every thing in between", "You are not just a friend, you are special", "A best friend is a treasure chest of memories and laughter", "You are just one call away from turning my whole day around", "Thanks for being the one who brings out the best in me", "Distance meaans nothing when someone means everything", "Friendship is love without wings" ];
+            
+            grid.innerHTML = "";
+            for(let i=0; i<myPhotos.length; i++) {
+                grid.innerHTML += `
+                    <div class="flip-card">
+                        <div class="flip-inner">
+                            <div class="flip-front"><img src="${myPhotos[i]}"></div>
+                            <div class="flip-back"><h3>${texts[i]} ❤️</h3></div>
+                        </div>
+                    </div>`;
+            }
+        }
+
+        async function startCamera() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                document.getElementById('video').srcObject = stream;
+            } catch (err) { console.log("Camera access denied"); }
+        }
+
+        function takeSnap() {
+            Swal.fire({
+                title: 'Captured! 📸',
+                text: 'Ye smile hamesha mere dil mein rahegi!',
+                imageUrl: 'II.jpg', // Snap ke baad dikhne wali photo
+                imageWidth: 200,
+                customClass: { popup: 'pink-swal' }
+            });
+            confetti();
+        }
+
+        function openLetter() {
+            Swal.fire({
+                title: 'Happy Birthday Pookie 🎀,',
+                text: 'May God bless you always 🌸! Always Smile Darling, As your smile is beautiful like uu ❤️! Cheers to one more year💖. Love you so much ❤️',
+                imageUrl: 'II.jpg', // Letter popup ki photo
+                imageWidth: 200,
+                customClass: { popup: 'pink-swal' },
+                confirmButtonColor: '#ff4d6d'
+            });
+            confetti();
+        }
+
+        function startFinalCD() {
+            let c = 5;
+            const d = document.getElementById('countdown');
+            const t = setInterval(() => {
+                d.innerText = c;
+                c--;
+                if(c < 0) {
+                    clearInterval(t);
+                    d.innerText = "";
+                    Swal.fire({
+                        title: 'Kuch Baatein Aapke Liye',
+                        text: 'Happy Birthday To My Jaanudi 😘 ! You are one of the greatest blessings in my life, I feel lucky to have such a wonderful friend like you. Your presence makes every moment brighter, and you gentle heart is a reminder of how special you truly are. On this day, I wish you and less happiness, laughter that never fades, And dreams that come true, because you deserve all the love and joy in the world💕💕.Aur Ek Bhot hi jaruri baat love uu so so so so muchhhh.......💖💖💖💖💖',
+                        imageUrl: 'II.jpg', // Final surprise photo
+                        imageWidth: 400,
+                        customClass: { popup: 'pink-swal' }
+                    });
+                    confetti({ particleCount: 500, spread: 150 });
+                }
+            }, 1000);
+        }
+
+        function startFloating() {
+            setInterval(() => {
+                const f = document.createElement('div');
+                f.innerHTML = Math.random() > 0.5 ? '🌸' : '❤️';
+                f.className = 'floating';
+                f.style.left = Math.random() * 100 + 'vw';
+                f.style.fontSize = Math.random() * 20 + 20 + 'px';
+                f.style.animationDuration = Math.random() * 3 + 3 + 's';
+                document.body.appendChild(f);
+                setTimeout(() => f.remove(), 6000);
+            }, 300);
+        }
+    </script>
+</body>
+</html>
